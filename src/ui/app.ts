@@ -8,6 +8,7 @@ import {
   turnsEach,
   type Settings,
 } from "../game/settings.ts";
+import { character, CHARACTER_COUNT, type Mood } from "./characters.ts";
 import { button, el, link } from "./dom.ts";
 import { loadState, saveState } from "./storage.ts";
 
@@ -16,11 +17,14 @@ export function mountApp(root: HTMLElement): void {
   const state = loadState();
   /** The open setup question, counted from 0. Not saved: a reload starts the setup over. */
   let step = 0;
+  /** The character on screen, so that only a new one makes an entrance. */
+  let lastLook: number | undefined;
 
   function update(action: () => void): void {
     action();
     saveState(state);
     render();
+    scrollTo(0, 0); // every screen opens at its top
   }
 
   function render(): void {
@@ -35,7 +39,34 @@ export function mountApp(root: HTMLElement): void {
 
     if (!focused || focused instanceof HTMLInputElement) return;
     const buttons = [...root.querySelectorAll("button")];
-    (buttons.find((b) => b.textContent === label) ?? root.querySelector<HTMLElement>(".main, .question"))?.focus();
+    (buttons.find((b) => b.textContent === label) ?? root.querySelector<HTMLElement>(".main, .question"))?.focus({ preventScroll: true });
+  }
+
+  /** A screen in a character's colours: `sky` above, the character and its panel of controls below. */
+  function screen(
+    name: string,
+    look: number,
+    mood: Mood,
+    flag: "?" | "1" | undefined,
+    sky: Node[],
+    panel: Node[],
+  ): HTMLElement {
+    // On the page itself, so that the space around the screen matches too.
+    document.documentElement.dataset.look = String(look);
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--sky").trim();
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = color;
+
+    const hero = character(look, mood, flag);
+    if (look !== lastLook) hero.classList.add("enter");
+    else if (mood === "cheer") hero.classList.add("hop");
+    lastLook = look;
+
+    return el(
+      "div",
+      `screen ${name}`,
+      el("div", "sky", ...sky),
+      el("div", "stage", hero, el("div", "panel", ...panel)),
+    );
   }
 
   function change(changes: Partial<Settings>): void {
@@ -62,10 +93,7 @@ export function mountApp(root: HTMLElement): void {
     const back = button("secondary", "Back", () => update(() => step--));
     const canContinue = step === 0 && state.game && !state.game.isOver;
 
-    return el(
-      "div",
-      "setup",
-      el("h1", "", "Guess the Flag"),
+    return screen("setup", step, "ask", step === 0 ? "?" : undefined, [el("h1", "title", "Guess the Flag")], [
       ...(canContinue
         ? [el("div", "actions", button("big secondary", "Continue game", () => update(() => (state.paused = false))))]
         : []),
@@ -81,7 +109,7 @@ export function mountApp(root: HTMLElement): void {
         " · ",
         link("https://github.com/ondrejsevcik/guess-the-flag", "Source"),
       ),
-    );
+    ]);
   }
 
   function setupSteps(): ((settings: Settings) => Node[])[] {
@@ -207,9 +235,10 @@ export function mountApp(root: HTMLElement): void {
         ? "Whose flag is this?"
         : `${name}, whose flag is this?`;
 
-    return el(
-      "div",
-      "play",
+    // Everyone has their own character; a solo player meets them all in turn.
+    const look = (game.isSolo ? game.answered : game.players.indexOf(game.currentPlayer)) % CHARACTER_COUNT;
+
+    return screen("play", look, game.revealed ? "cheer" : "think", undefined, [
       el(
         "div",
         "progress",
@@ -222,8 +251,9 @@ export function mountApp(root: HTMLElement): void {
         el(
           "div",
           "players",
-          ...game.players.map((p) => {
-            const e = el("span", "player", `${p.name} ${p.score}`);
+          ...game.players.map((p, i) => {
+            const e = el("span", "player", `${p.name} `, el("b", "", String(p.score)));
+            e.dataset.look = String(game.isSolo ? look : i);
             if (p === game.currentPlayer) e.setAttribute("aria-current", "true");
             return e;
           }),
@@ -231,8 +261,8 @@ export function mountApp(root: HTMLElement): void {
         button("secondary", "Menu", () => update(openSetup)),
       ),
       el("div", "flag", image),
-      answer,
-      el("h1", "", prompt),
+    ], [
+      el("div", "words", answer, el("h1", "", prompt)),
       el(
         "div",
         "actions",
@@ -240,7 +270,7 @@ export function mountApp(root: HTMLElement): void {
           ? [correct, judge("👎", "Wrong", false)]
           : [button("big main", "Show me", () => update(() => game.reveal()))]),
       ),
-    );
+    ]);
   }
 
   function resultsScreen(game: Game): HTMLElement {
@@ -251,36 +281,43 @@ export function mountApp(root: HTMLElement): void {
       button("big secondary", "Change settings", () => update(openSetup)),
     );
     const winners = game.ranking.filter((p) => p.rank === 1).map((p) => p.name);
-    const trophy = el("div", "trophy", "🏆");
-    trophy.ariaHidden = "true";
 
     if (game.isSolo) {
-      const score = `You got ${game.players[0]!.score} of ${game.flags.length}`;
-      return el("div", "results", trophy, el("h1", "", score), again);
+      const { score } = game.players[0]!;
+      const good = score >= game.flags.length / 2;
+      const title = el("h1", "title", `You got ${score} of ${game.flags.length}`);
+      return screen("results", 0, good ? "win" : "shrug", good ? "1" : undefined, [title], [again]);
     }
 
-    return el(
-      "div",
+    return screen(
       "results",
-      trophy,
-      el("h1", "", winners.length === 1 ? `${winners[0]} wins!` : "It's a tie!"),
-      ...(winners.length === 1 ? [] : [el("p", "", `${joinNames(winners)} share first place`)]),
-      el(
-        "ol",
-        "",
-        ...game.ranking.map((p) =>
-          el(
-            "li",
-            p.rank === 1 ? "winner" : "",
-            el("span", "rank", `${p.rank}.`),
-            " ",
-            el("span", "name", p.name),
-            " ",
-            el("span", "", String(p.score)),
-          ),
+      game.ranking[0]!.seat,
+      "win",
+      "1",
+      [
+        el("h1", "title", winners.length === 1 ? `${winners[0]} wins!` : "It's a tie!"),
+        ...(winners.length === 1 ? [] : [el("p", "", `${joinNames(winners)} share first place`)]),
+      ],
+      [
+        el(
+          "ol",
+          "",
+          ...game.ranking.map((p) => {
+            const row = el(
+              "li",
+              p.rank === 1 ? "winner" : "",
+              el("span", "rank", `${p.rank}.`),
+              " ",
+              el("span", "name", p.name),
+              " ",
+              el("b", "", String(p.score)),
+            );
+            row.dataset.look = String(p.seat);
+            return row;
+          }),
         ),
-      ),
-      again,
+        again,
+      ],
     );
   }
 

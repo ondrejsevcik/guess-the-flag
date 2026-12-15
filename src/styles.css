@@ -1,98 +1,191 @@
 :root {
-  --teal: #00756d; /* dark enough for white text: 5.6:1 */
-  --blue: #20537b;
-  --grey: #5b6472;
+  --ink: #1d1424;
+  --cream: #fff6e3;
+  --display: "Fraunces Variable", "Rubik Variable", serif;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  font: 1.125rem/1.5 "Noto Sans", sans-serif;
-  color: #000;
-  background: #fff;
-  -webkit-font-smoothing: antialiased;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-#app { max-width: 44rem; margin: auto; text-align: center; }
-h1, h2 { font-size: inherit; font-weight: normal; }
+/* One look per character: the land (panel and shape), under a deep sky. Ink
+   text on the land and cream text on the sky have a contrast of at least 6:1. */
+:root, [data-look="0"] { --body: #ff9c86; --sky: #74204f; }
+[data-look="1"] { --body: #a5e1f0; --sky: #2344a0; }
+[data-look="2"] { --body: #f5d38b; --sky: #0b5a66; }
+[data-look="3"] { --body: #a6d36c; --sky: #96341f; }
+[data-look="4"] { --body: #cbb5fb; --sky: #271c4d; }
 
-button, input { font: inherit; border-radius: 0.5rem; border: 2px solid var(--teal); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--sky); }
+body {
+  font: 500 1.125rem/1.4 "Rubik Variable", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2 { font-size: inherit; font-weight: inherit; }
+b { font-weight: 800; }
+noscript { color: var(--cream); display: block; padding: 2rem; text-align: center; }
+
+button, input { font: inherit; color: var(--ink); background: var(--cream); border: 0; border-radius: 1rem; }
 button {
-  color: #fff;
-  background: var(--teal);
-  padding: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
   cursor: pointer;
   touch-action: manipulation; /* no double-tap zoom mid-game */
+  transition: scale 0.12s;
 }
-button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.secondary { color: var(--teal); background: #fff; }
-.big { font-size: 1.5rem; padding: 0.75rem 1rem; }
+button:active { scale: 0.96; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.big { font-size: 1.375rem; padding: 0.875rem 1rem; }
+.sky :focus-visible { outline-color: var(--cream); }
+.main { color: var(--cream); background: var(--ink); }
 .actions { display: flex; justify-content: center; gap: 0.75rem; }
 
+/* ---------- every screen: the sky, and a character rising from its panel ---------- */
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background: var(--sky);
+  overflow: clip; /* a character waits below the panel before its entrance */
+}
+.sky {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  color: var(--cream);
+  padding: env(safe-area-inset-top) calc(1rem + env(safe-area-inset-right)) 0 calc(1rem + env(safe-area-inset-left));
+}
+.stage { display: flex; flex-direction: column; }
+.character { height: clamp(5rem, 18dvh, 10rem); }
+/* One pixel lower than the panel's edge, so no seam shows between them. */
+.character svg { display: block; height: 100%; margin: 0 auto -1px; translate: 0 1px; overflow: visible; }
+.shape { color: var(--body); fill: currentColor; }
+.character text { font-family: var(--display); }
+.eyes { transform-box: fill-box; transform-origin: center; }
+.panel {
+  position: relative; /* in front of the character */
+  flex: 1;
+  padding: 1rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+  background: var(--body);
+}
+.panel > * { max-width: 28rem; margin-inline: auto; }
+
+.title {
+  font: 800 clamp(3.25rem, 17vw, 6rem) / 0.95 var(--display);
+  font-variation-settings: "SOFT" 100;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- setup and results ---------- */
-.setup, .results { max-width: 30rem; margin: auto; padding: 0.75rem 1rem; }
-.setup h1, .results h1 { font-size: 2rem; line-height: 1.2; overflow-wrap: anywhere; }
-.setup .actions { margin-top: 1rem; }
-.setup .secondary:not(.big) { margin-top: 1rem; }
-.step { margin-top: 1.25rem; font-size: 1rem; color: var(--grey); }
-.question { font-size: 1.5rem; margin-bottom: 0.75rem; outline: none; }
+.setup .sky, .results .sky { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-block: calc(1.5rem + env(safe-area-inset-top)) 3.5rem; }
+/* Room for the pennant. */
+.results .sky { padding-bottom: 4.5rem; gap: 0.75rem; }
+.setup .actions, .results .actions { flex-direction: column; }
+.setup .panel > .secondary { margin-top: 1rem; }
+.step { font-size: 1rem; }
+.actions + .step { margin-top: 1.25rem; }
+.question { font: 800 1.875rem/1.15 var(--display); font-variation-settings: "SOFT" 100; letter-spacing: -0.02em; margin-bottom: 1rem; outline: none; }
 .choices, .names { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .choices button:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.choices .big { font-size: 1.25rem; }
-.choices small { display: block; font-size: 1rem; }
-.names input { min-width: 0; padding: 0.5rem 0.75rem; border-color: var(--grey); }
-.names input::placeholder { color: var(--grey); opacity: 1; }
-.setup .actions, .results .actions { flex-direction: column; }
-footer { margin-top: 1.25rem; font-size: 0.875rem; color: var(--grey); }
+.choices .big { font-size: 1.25rem; line-height: 1.2; }
+.choices small { display: block; font-size: 0.9375rem; font-weight: 500; }
+.names { margin-bottom: 1rem; }
+.names input { min-width: 0; padding: 0.75rem 1rem; }
+.names input::placeholder { color: #6b6070; opacity: 1; }
+footer { margin-top: 1.25rem; font-size: 0.875rem; }
 footer a { color: inherit; }
 
-.trophy { font-size: 5rem; line-height: 1.2; }
-.results h1 { margin-bottom: 1.25rem; }
-.results ol { list-style: none; margin: 1.25rem 0; text-align: left; display: grid; gap: 0.25rem; }
-.results li { display: flex; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 1.25rem; }
-.results .winner { color: #fff; background: var(--blue); }
+.results ol { list-style: none; margin-bottom: 1rem; text-align: left; display: grid; gap: 0.375rem; }
+.results li { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 1rem; font-size: 1.25rem; background: var(--cream); }
+.results .winner { color: var(--cream); background: var(--ink); font-weight: 800; }
 .results .name { flex: 1; overflow-wrap: anywhere; }
+/* A dot in the player's colour. */
+.results .rank::after, .player::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: var(--body);
+  border: 2px solid var(--ink);
+}
+.results .rank::after { margin-left: 0.5rem; }
+.player::before { margin-right: 0.375rem; }
 
 /* ---------- playing ---------- */
 /* Exactly as tall as the screen: the flag takes the room the rest leaves, so
    nothing scrolls and the buttons stay put for flags of any shape. */
-.play {
-  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  padding: 0 1rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.progress { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.5rem; font-size: 1rem; }
-.progress-track { flex: 1; height: 0.5rem; border-radius: 0.25rem; overflow: hidden; background: #d9dde3; }
-.progress-bar { height: 100%; background: var(--blue); }
+.play { height: 100dvh; }
+.play .sky { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0.75rem; }
+.progress { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.75rem; font-size: 1rem; }
+.progress-track { flex: 1; height: 0.625rem; border-radius: 1rem; overflow: hidden; background: rgb(255 246 227 / 0.25); }
+.progress-bar { height: 100%; border-radius: 1rem; background: var(--cream); }
 .top { display: flex; align-items: start; gap: 0.5rem; }
+.top button { padding-block: 0.25rem; }
 .players { flex: 1; display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.player { padding: 0.25rem 0.5rem; border-radius: 0.5rem; }
-.player[aria-current] { color: #fff; background: var(--blue); }
-.flag { flex: 1; min-height: 0; }
-/* The shadow outlines the flag itself, whatever its shape, so white flags show. */
-.flag img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6)); }
-.play h1 { overflow-wrap: anywhere; }
-.answer { font-size: 1.75rem; line-height: 1.25; min-height: 1.25em; }
-.play .big { flex: 1; font-size: 2.25rem; line-height: 1.25; }
+.player { padding: 0.25rem 0.75rem; border-radius: 1rem; }
+.player[aria-current] { color: var(--ink); background: var(--cream); }
+/* On a small screen the character shrinks before the flag does. */
+.play .stage { flex: 0 1 auto; min-height: 0; }
+.play .character { min-height: 0; }
+.play .panel { flex: none; }
+.flag { flex: 1; min-height: 8.5rem; contain: size; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding-bottom: 0.75rem; }
+/* The shadow outlines the flag itself, whatever its shape, so dark flags show.
+   Big screens: don't blow the 240px images up too far. */
+.flag img { width: 100%; height: 100%; max-height: 26rem; object-fit: contain; filter: drop-shadow(0 0 1px rgb(255 246 227 / 0.8)) drop-shadow(0 5px 0 rgb(29 20 36 / 0.3)); }
+/* Tall enough for a one-line answer, so revealing it moves nothing. */
+.words { min-height: 4.5rem; display: flex; flex-direction: column; justify-content: center; }
+.words h1 { font: 800 1.75rem/1.15 var(--display); font-variation-settings: "SOFT" 100; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.answer { font: 800 2.25rem/1.1 var(--display); font-variation-settings: "SOFT" 100; letter-spacing: -0.02em; text-wrap: balance; }
+.answer:empty { display: none; }
+.answer:not(:empty) + h1 { margin-top: 0.25rem; font: 500 1.125rem/1.4 "Rubik Variable", sans-serif; letter-spacing: 0; }
+.play .actions { margin-top: 0.75rem; }
+.play .big { flex: 1; font-size: 1.75rem; line-height: 1.25; }
 
-/* Big screens: don't blow the 240px images up too far. */
-@media (min-width: 600px) {
-  .play { max-height: 48rem; }
+/* Small phones */
+@media (max-height: 700px) and (orientation: portrait) {
+  .play .sky { gap: 0.5rem; }
+  .player { padding-block: 0.125rem; font-size: 1rem; }
+  .words { min-height: 3.75rem; }
+  .words h1 { font-size: 1.375rem; }
+  .answer { font-size: 1.625rem; }
+  .answer:not(:empty) + h1 { font-size: 1rem; }
+  .play .panel { padding-top: 0.5rem; }
+  .play .big { padding-block: 0.625rem; font-size: 1.5rem; }
 }
 
-/* Phone held sideways: the flag on the left, the answer and buttons beside it. */
+@media (max-width: 340px) {
+  .flag { min-height: 6rem; }
+}
+
+/* Phone held sideways: the sky on the left, the character beside it. */
 @media (max-height: 500px) and (orientation: landscape) {
-  #app { max-width: 56rem; }
-  .play { display: grid; grid-template: auto auto 1fr auto auto / 3fr 2fr; gap: 0.5rem 1rem; }
-  .progress, .top { grid-column: 1 / -1; }
-  .play h1 { grid-area: 4 / 2; }
-  .flag { grid-area: 3 / 1 / 6 / 2; }
-  .answer { grid-area: 3 / 2; align-self: center; }
-  .play .actions { grid-area: 5 / 2; }
-  .trophy { font-size: 2.5rem; }
-  .results ol { margin: 0.5rem 0; }
-  .results li { padding-block: 0.125rem; }
-  .results .actions { flex-direction: row; }
-  .results .big { flex: 1; font-size: 1.25rem; }
+  .screen { display: grid; grid-template-columns: 1fr 1fr; }
+  .play { grid-template: 100% / 3fr 2fr; }
+  .sky { padding-right: 1rem; }
+  .setup .sky, .results .sky { position: sticky; top: 0; height: 100dvh; padding-bottom: 1.5rem; } /* the title stays while the panel scrolls */
+  .title { font-size: clamp(2.75rem, 8vw, 4.5rem); }
+  .stage { min-width: 0; padding-top: 1rem; }
+  .results .stage, .setup .stage { padding-top: 3.25rem; }
+  .play .sky { min-height: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .flag { min-height: 0; }
+  .character { height: auto; max-height: 8rem; padding-inline: 1rem; }
+  .play .character { flex: 0 1 8rem; min-height: 0; }
+  .panel { padding-left: 1rem; }
+  .play .panel { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .play .panel > * { width: 100%; }
+  .words { flex: 1; }
+  .answer { font-size: 1.625rem; }
+  .words h1 { font-size: 1.375rem; }
+  .results li { padding-block: 0.25rem; }
 }
+
+/* Only the characters move: buttons must never shift under a finger. */
+@media (prefers-reduced-motion: no-preference) {
+  .enter svg { animation: enter 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  .hop svg { animation: hop 0.4s ease-out; }
+  .eyes { animation: blink 4.5s 1.5s infinite; }
+}
+@keyframes enter { from { transform: translateY(100%); } }
+@keyframes hop { 40% { transform: translateY(-10%); } }
+@keyframes blink { 0%, 4%, 100% { transform: none; } 2% { transform: scaleY(0.1); } }

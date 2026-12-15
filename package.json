@@ -17,7 +17,8 @@
     "check": "npm run typecheck && npm run test && npm run test:e2e"
   },
   "devDependencies": {
-    "@fontsource/noto-sans": "^5.2.0",
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",

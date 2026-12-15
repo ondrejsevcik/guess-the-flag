@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
 
-// Every spec runs at the four sizes the layout is designed for. Phones and
+// Every spec runs at the five sizes the layout is designed for. Phones and
 // the tablet use WebKit, since that is what iPhones and iPads run.
 export default defineConfig({
   testDir: "tests/e2e",
@@ -16,6 +16,7 @@ export default defineConfig({
   },
   projects: [
     { name: "phone-portrait", use: { browserName: "webkit", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },
+    { name: "phone-small", use: { browserName: "webkit", viewport: { width: 375, height: 553 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },
     { name: "phone-landscape", use: { browserName: "webkit", viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },
     { name: "tablet", use: { browserName: "webkit", viewport: { width: 1024, height: 768 }, hasTouch: true } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },

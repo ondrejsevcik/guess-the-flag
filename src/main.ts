@@ -1,4 +1,5 @@
-import "@fontsource/noto-sans/400.css";
+import "@fontsource-variable/fraunces/soft.css";
+import "@fontsource-variable/rubik/wght.css";
 import "./styles.css";
 import { mountApp } from "./ui/app.ts";
 

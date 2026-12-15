@@ -10,6 +10,8 @@ export interface Player {
 export interface RankedPlayer extends Player {
   /** Tied players share a rank: 1, 1, 3. */
   rank: number;
+  /** Place in the playing order, from 0. */
+  seat: number;
 }
 
 /** A game as plain JSON. */
@@ -97,7 +99,7 @@ export class Game {
   /** Highest score first; equal scores share a rank and keep the playing order. */
   get ranking(): RankedPlayer[] {
     return this.players
-      .map((player) => ({ ...player, rank: 1 + this.players.filter((p) => p.score > player.score).length }))
+      .map((player, seat) => ({ ...player, seat, rank: 1 + this.players.filter((p) => p.score > player.score).length }))
       .sort((a, b) => a.rank - b.rank);
   }
 

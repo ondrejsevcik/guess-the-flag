@@ -32,7 +32,7 @@ test("a whole South America game ends with the winner on top", async ({ page }) 
     await press(page, i % 2 ? "Correct" : "Wrong");
   }
 
-  await expect(page.getByRole("heading", { name: "Phoebe wins!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Phoebe wins!" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("listitem")).toHaveText(["1. Phoebe 7", "2. Joey 0"]);
 });
 

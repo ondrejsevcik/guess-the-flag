@@ -22,7 +22,7 @@ https://guess-the-flag.ondrejsevcik.com, built like its sibling `couch-quiz`.
 - `npm run dev`: dev server
 - `npm run build`: typecheck, then build into `dist/`
 - `npm test`: unit tests. One test: `npx vitest run -t "<name>"`
-- `npm run test:e2e`: builds, then plays the game in real browsers at four screen sizes. One test: `npx playwright test -g "<name>"` (tests the last build)
+- `npm run test:e2e`: builds, then plays the game in real browsers at five screen sizes. One test: `npx playwright test -g "<name>"` (tests the last build)
 - `npm run check`: everything above; run it before every commit
 - `node scripts/make-images.ts`: re-render the PNG icons and link preview after changing `public/icon.svg` or the branding
 
@@ -33,6 +33,7 @@ Vanilla TypeScript and Vite.
 - `index.html`: page shell and link-preview tags
 - `src/game/`: rules and data, no DOM. `game.ts` is one round (turns, scores, ranking, save/restore), `settings.ts` the setup choices, `flags.ts` the flag data
 - `src/ui/app.ts`: `mountApp` draws one of three screens (setup, which asks one question at a time, play, results) and saves and redraws it after every action
+- `src/ui/characters.ts`: the five characters (volcano, iceberg, island, cactus, moon), as inline SVG. Each player gets one, and the screen takes its colours (`data-look` in `styles.css`) on their turn
 - `src/ui/storage.ts`: the saved game and settings in `localStorage`. Saved data is validated on load and dropped if it doesn't fit, so changing its shape needs no migration
 - `src/styles.css`: all styling
 - `public/`: flag images, icons, manifest, and `_headers` (security headers Cloudflare sends)
@@ -43,7 +44,7 @@ Vanilla TypeScript and Vite.
 ## Constraints
 
 - No framework and no runtime npm code or CDN: the browser gets only this
-  repo's code, the bundled Noto Sans font, and the Web Analytics script that
+  repo's code, the bundled Rubik and Fraunces fonts, and the Web Analytics script that
   Cloudflare adds to the page. The CSP in `public/_headers` blocks everything else.
 - Imports use the `.ts` extension and types use `import type`, so Node can run `scripts/` directly.
 - `.npmrc` blocks install scripts and packages less than a week old; don't loosen it.
