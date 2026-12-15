@@ -2,8 +2,6 @@ export interface Flag {
   /** Lowercase ISO code; names the image in public/img-flags/. */
   code: string;
   name: string;
-  /** Not a country by the rule above FLAGS; only shown when asked for. */
-  territory?: true;
 }
 
 export type Continent = "africa" | "asia" | "europe" | "north-america" | "oceania" | "south-america";
@@ -11,22 +9,19 @@ export type Region = Continent | "all";
 
 /** In the order they appear on the setup screen. */
 export const REGIONS: { value: Region; label: string }[] = [
-  { value: "all", label: "All" },
   { value: "africa", label: "Africa" },
   { value: "asia", label: "Asia" },
   { value: "europe", label: "Europe" },
   { value: "north-america", label: "North America" },
   { value: "oceania", label: "Oceania" },
   { value: "south-america", label: "South America" },
+  { value: "all", label: "All" },
 ];
 
 /**
  * A country on two continents is listed under both. Territories that fly
  * another country's flag (Saint Martin, Svalbard, US Minor Outlying Islands)
  * are left out, since nobody could tell which answer is meant.
- *
- * Countries are the UN members and observers plus Kosovo and Taiwan.
- * Everything else is marked as a territory.
  */
 export const FLAGS: Record<Continent, Flag[]> = {
   africa: [
@@ -34,7 +29,7 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "ao", name: "Angola" },
     { code: "bj", name: "Benin" },
     { code: "bw", name: "Botswana" },
-    { code: "io", name: "British Indian Ocean Territory", territory: true },
+    { code: "io", name: "British Indian Ocean Territory" },
     { code: "bf", name: "Burkina Faso" },
     { code: "bi", name: "Burundi" },
     { code: "cm", name: "Cameroon" },
@@ -65,15 +60,15 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "ml", name: "Mali" },
     { code: "mr", name: "Mauritania" },
     { code: "mu", name: "Mauritius" },
-    { code: "yt", name: "Mayotte", territory: true },
+    { code: "yt", name: "Mayotte" },
     { code: "ma", name: "Morocco" },
     { code: "mz", name: "Mozambique" },
     { code: "na", name: "Namibia" },
     { code: "ne", name: "Niger" },
     { code: "ng", name: "Nigeria" },
-    { code: "re", name: "Réunion", territory: true },
+    { code: "re", name: "Réunion" },
     { code: "rw", name: "Rwanda" },
-    { code: "sh", name: "Saint Helena, Ascension and Tristan da Cunha", territory: true },
+    { code: "sh", name: "Saint Helena, Ascension and Tristan da Cunha" },
     { code: "st", name: "São Tomé and Príncipe" },
     { code: "sn", name: "Senegal" },
     { code: "sc", name: "Seychelles" },
@@ -86,7 +81,7 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "tg", name: "Togo" },
     { code: "tn", name: "Tunisia" },
     { code: "ug", name: "Uganda" },
-    { code: "eh", name: "Western Sahara", territory: true },
+    { code: "eh", name: "Western Sahara" },
     { code: "zm", name: "Zambia" },
     { code: "zw", name: "Zimbabwe" },
   ],
@@ -102,7 +97,7 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "cn", name: "China" },
     { code: "eg", name: "Egypt" },
     { code: "ge", name: "Georgia" },
-    { code: "hk", name: "Hong Kong", territory: true },
+    { code: "hk", name: "Hong Kong" },
     { code: "in", name: "India" },
     { code: "id", name: "Indonesia" },
     { code: "ir", name: "Iran" },
@@ -117,7 +112,7 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "kg", name: "Kyrgyzstan" },
     { code: "la", name: "Laos" },
     { code: "lb", name: "Lebanon" },
-    { code: "mo", name: "Macau", territory: true },
+    { code: "mo", name: "Macau" },
     { code: "my", name: "Malaysia" },
     { code: "mv", name: "Maldives" },
     { code: "mn", name: "Mongolia" },
@@ -145,7 +140,7 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "ye", name: "Yemen" },
   ],
   europe: [
-    { code: "ax", name: "Åland Islands", territory: true },
+    { code: "ax", name: "Åland Islands" },
     { code: "al", name: "Albania" },
     { code: "ad", name: "Andorra" },
     { code: "at", name: "Austria" },
@@ -158,19 +153,19 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "cz", name: "Czechia" },
     { code: "dk", name: "Denmark" },
     { code: "ee", name: "Estonia" },
-    { code: "fo", name: "Faroe Islands", territory: true },
+    { code: "fo", name: "Faroe Islands" },
     { code: "fi", name: "Finland" },
     { code: "fr", name: "France" },
     { code: "de", name: "Germany" },
-    { code: "gi", name: "Gibraltar", territory: true },
+    { code: "gi", name: "Gibraltar" },
     { code: "gr", name: "Greece" },
-    { code: "gg", name: "Guernsey", territory: true },
+    { code: "gg", name: "Guernsey" },
     { code: "hu", name: "Hungary" },
     { code: "is", name: "Iceland" },
     { code: "ie", name: "Ireland" },
-    { code: "im", name: "Isle of Man", territory: true },
+    { code: "im", name: "Isle of Man" },
     { code: "it", name: "Italy" },
-    { code: "je", name: "Jersey", territory: true },
+    { code: "je", name: "Jersey" },
     { code: "xk", name: "Kosovo" },
     { code: "lv", name: "Latvia" },
     { code: "li", name: "Liechtenstein" },
@@ -200,75 +195,75 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "va", name: "Vatican City" },
   ],
   "north-america": [
-    { code: "ai", name: "Anguilla", territory: true },
+    { code: "ai", name: "Anguilla" },
     { code: "ag", name: "Antigua and Barbuda" },
-    { code: "aw", name: "Aruba", territory: true },
+    { code: "aw", name: "Aruba" },
     { code: "bs", name: "Bahamas" },
     { code: "bb", name: "Barbados" },
     { code: "bz", name: "Belize" },
-    { code: "bm", name: "Bermuda", territory: true },
+    { code: "bm", name: "Bermuda" },
     { code: "ca", name: "Canada" },
-    { code: "bq", name: "Caribbean Netherlands", territory: true },
-    { code: "ky", name: "Cayman Islands", territory: true },
+    { code: "bq", name: "Caribbean Netherlands" },
+    { code: "ky", name: "Cayman Islands" },
     { code: "cr", name: "Costa Rica" },
     { code: "cu", name: "Cuba" },
-    { code: "cw", name: "Curaçao", territory: true },
+    { code: "cw", name: "Curaçao" },
     { code: "dm", name: "Dominica" },
     { code: "do", name: "Dominican Republic" },
     { code: "sv", name: "El Salvador" },
-    { code: "gl", name: "Greenland", territory: true },
+    { code: "gl", name: "Greenland" },
     { code: "gd", name: "Grenada" },
-    { code: "gp", name: "Guadeloupe", territory: true },
+    { code: "gp", name: "Guadeloupe" },
     { code: "gt", name: "Guatemala" },
     { code: "ht", name: "Haiti" },
     { code: "hn", name: "Honduras" },
     { code: "jm", name: "Jamaica" },
-    { code: "mq", name: "Martinique", territory: true },
+    { code: "mq", name: "Martinique" },
     { code: "mx", name: "Mexico" },
-    { code: "ms", name: "Montserrat", territory: true },
+    { code: "ms", name: "Montserrat" },
     { code: "ni", name: "Nicaragua" },
     { code: "pa", name: "Panama" },
-    { code: "pr", name: "Puerto Rico", territory: true },
-    { code: "bl", name: "Saint Barthélemy", territory: true },
+    { code: "pr", name: "Puerto Rico" },
+    { code: "bl", name: "Saint Barthélemy" },
     { code: "kn", name: "Saint Kitts and Nevis" },
     { code: "lc", name: "Saint Lucia" },
-    { code: "pm", name: "Saint Pierre and Miquelon", territory: true },
+    { code: "pm", name: "Saint Pierre and Miquelon" },
     { code: "vc", name: "Saint Vincent and the Grenadines" },
-    { code: "sx", name: "Sint Maarten", territory: true },
-    { code: "tc", name: "Turks and Caicos Islands", territory: true },
+    { code: "sx", name: "Sint Maarten" },
+    { code: "tc", name: "Turks and Caicos Islands" },
     { code: "us", name: "United States" },
-    { code: "vg", name: "British Virgin Islands", territory: true },
-    { code: "vi", name: "United States Virgin Islands", territory: true },
+    { code: "vg", name: "British Virgin Islands" },
+    { code: "vi", name: "United States Virgin Islands" },
   ],
   oceania: [
-    { code: "as", name: "American Samoa", territory: true },
+    { code: "as", name: "American Samoa" },
     { code: "au", name: "Australia" },
-    { code: "cx", name: "Christmas Island", territory: true },
-    { code: "cc", name: "Cocos Islands", territory: true },
-    { code: "ck", name: "Cook Islands", territory: true },
+    { code: "cx", name: "Christmas Island" },
+    { code: "cc", name: "Cocos Islands" },
+    { code: "ck", name: "Cook Islands" },
     { code: "fj", name: "Fiji" },
-    { code: "pf", name: "French Polynesia", territory: true },
-    { code: "gu", name: "Guam", territory: true },
+    { code: "pf", name: "French Polynesia" },
+    { code: "gu", name: "Guam" },
     { code: "id", name: "Indonesia" },
     { code: "ki", name: "Kiribati" },
     { code: "mh", name: "Marshall Islands" },
     { code: "fm", name: "Micronesia" },
     { code: "nr", name: "Nauru" },
-    { code: "nc", name: "New Caledonia", territory: true },
+    { code: "nc", name: "New Caledonia" },
     { code: "nz", name: "New Zealand" },
-    { code: "nu", name: "Niue", territory: true },
-    { code: "nf", name: "Norfolk Island", territory: true },
-    { code: "mp", name: "Northern Mariana Islands", territory: true },
+    { code: "nu", name: "Niue" },
+    { code: "nf", name: "Norfolk Island" },
+    { code: "mp", name: "Northern Mariana Islands" },
     { code: "pw", name: "Palau" },
     { code: "pg", name: "Papua New Guinea" },
-    { code: "pn", name: "Pitcairn Islands", territory: true },
+    { code: "pn", name: "Pitcairn Islands" },
     { code: "ws", name: "Samoa" },
     { code: "sb", name: "Solomon Islands" },
-    { code: "tk", name: "Tokelau", territory: true },
+    { code: "tk", name: "Tokelau" },
     { code: "to", name: "Tonga" },
     { code: "tv", name: "Tuvalu" },
     { code: "vu", name: "Vanuatu" },
-    { code: "wf", name: "Wallis and Futuna", territory: true },
+    { code: "wf", name: "Wallis and Futuna" },
   ],
   "south-america": [
     { code: "ar", name: "Argentina" },
@@ -277,8 +272,8 @@ export const FLAGS: Record<Continent, Flag[]> = {
     { code: "cl", name: "Chile" },
     { code: "co", name: "Colombia" },
     { code: "ec", name: "Ecuador" },
-    { code: "fk", name: "Falkland Islands", territory: true },
-    { code: "gf", name: "French Guiana", territory: true },
+    { code: "fk", name: "Falkland Islands" },
+    { code: "gf", name: "French Guiana" },
     { code: "gy", name: "Guyana" },
     { code: "py", name: "Paraguay" },
     { code: "pe", name: "Peru" },
@@ -290,10 +285,9 @@ export const FLAGS: Record<Continent, Flag[]> = {
 };
 
 /** The flags of a region, each country once. */
-export function flagsFor(region: Region, territories: boolean): Flag[] {
+export function flagsFor(region: Region): Flag[] {
   const flags = region === "all" ? Object.values(FLAGS).flat() : FLAGS[region];
-  const unique = [...new Map(flags.map((flag) => [flag.code, flag])).values()];
-  return territories ? unique : unique.filter((flag) => !flag.territory);
+  return [...new Map(flags.map((flag) => [flag.code, flag])).values()];
 }
 
 export function flagImage(flag: Flag): string {

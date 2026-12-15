@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { FLAGS, REGIONS } from "../../src/game/flags.ts";
 import { Game } from "../../src/game/game.ts";
-import { DEFAULT_SETTINGS, PLAYER_COUNTS, ROUND_LENGTHS, type Settings } from "../../src/game/settings.ts";
+import { DEFAULT_SETTINGS, PLAYER_COUNTS, ROUND_LENGTHS, roundLengths, type Settings } from "../../src/game/settings.ts";
 import { shuffle } from "../../src/game/shuffle.ts";
 
 const newGame = (changes: Partial<Settings> = {}) => new Game({ ...DEFAULT_SETTINGS, ...changes });
@@ -51,13 +51,27 @@ test("everyone gets the same number of turns, whatever the settings", () => {
   }
   expect(newGame({ playerCount: 4, length: 10 }).flags.length).toBe(8);
   expect(newGame({ playerCount: 5, length: 20 }).flags.length).toBe(20);
-  // South America has 13 countries, so one is left out.
-  expect(newGame({ region: "south-america", length: "all" }).flags.length).toBe(12);
+  // South America has 15 flags, so one is left out.
+  expect(newGame({ region: "south-america", length: "all" }).flags.length).toBe(14);
+});
+
+test("a round length that covers the whole region is not offered next to All", () => {
+  expect(roundLengths("europe")).toEqual([10, 20, "all"]);
+  expect(roundLengths("south-america")).toEqual([10, "all"]);
 });
 
 test("blank names fall back to the default ones", () => {
   const game = newGame({ playerCount: 3, names: [" Ondřej ", "  ", "", "Unused", ""] });
   expect(game.players.map((p) => p.name)).toEqual(["Ondřej", "Phoebe", "Ross"]);
+});
+
+test("solo: one player takes every turn", () => {
+  const game = newGame({ playerCount: 1, length: 10, names: ["Ann", "", "", "", ""] });
+  expect(game.players.map((p) => p.name)).toEqual(["You"]);
+  while (!game.isOver) answer(game, game.answered < 4);
+  expect(game.flags.length).toBe(10);
+  expect(game.players[0]!.score).toBe(4);
+  expect(reload(game)).toEqual(game);
 });
 
 test("ranking puts the highest score first, shares ranks on ties and leaves the players in order", () => {
@@ -73,7 +87,7 @@ test("ranking puts the highest score first, shares ranks on ties and leaves the 
 });
 
 test("a saved game comes back exactly as it was", () => {
-  const game = newGame({ playerCount: 3, names: ["Ann", "", "", "", ""], territories: true });
+  const game = newGame({ playerCount: 3, names: ["Ann", "", "", "", ""] });
   answer(game, true);
   game.reveal();
   expect(reload(game)).toEqual(game);

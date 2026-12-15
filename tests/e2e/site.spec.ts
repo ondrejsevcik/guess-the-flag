@@ -35,7 +35,7 @@ test("the game runs under the production security headers without CSP violations
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Start game" }).click();
+  for (const name of ["2", "Europe", "All flags", "Start game"]) await page.getByRole("button", { name }).click();
   await expect(page.getByAltText("Flag")).toHaveJSProperty("complete", true);
   await page.getByRole("button", { name: "Show me" }).click();
   await page.getByRole("button", { name: "Correct" }).click();
