@@ -41,8 +41,8 @@ Vanilla TypeScript and Vite.
 ## Constraints
 
 - No framework and no runtime npm code or CDN: the browser gets only this
-  repo's code plus the bundled Noto Sans font. The CSP in `public/_headers`
-  blocks everything else.
+  repo's code, the bundled Noto Sans font, and the Web Analytics script that
+  Cloudflare adds to the page. The CSP in `public/_headers` blocks everything else.
 - Imports use the `.ts` extension and types use `import type`, so Node can run `scripts/` directly.
 - `.npmrc` blocks install scripts and packages less than a week old; don't loosen it.
 - Keep the exact `packageManager` version in `package.json`: Cloudflare's build uses it to pick npm.

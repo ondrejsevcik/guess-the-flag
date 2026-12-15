@@ -1,9 +1,10 @@
 # Cloudflare Workers static assets apply these to every response.
-# Players load only this site's own files, so the CSP allows nothing else.
+# Players load only this site's own files, plus the Cloudflare Web Analytics
+# script that Cloudflare adds to the page. The CSP allows nothing else.
 # data: covers the inline SVG favicon. frame-ancestors lets the game be
 # embedded on ondrejsevcik.com but not on other sites.
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://ondrejsevcik.com https://*.ondrejsevcik.com
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://ondrejsevcik.com https://*.ondrejsevcik.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
