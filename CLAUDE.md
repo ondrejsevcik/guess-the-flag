@@ -1,0 +1,72 @@
+# CLAUDE.md
+
+Guidance for coding agents working in this repository.
+
+## Project
+
+Guess the Flag: a pass-and-play party game for 2–5 players sharing one screen.
+A flag is shown, the current player says the country out loud, someone taps
+"Show me", then 👍 (+1) or 👎 (0), and the turn passes on.
+
+The repo used to be "Unload Games", a collection. It is now **only this game**;
+don't bring back a game menu or the old branding.
+
+It is a static site on Cloudflare Workers at
+https://guess-the-flag.ondrejsevcik.com, built like its sibling `couch-quiz`.
+
+## Commands
+
+- `npm ci`, then once `npx playwright install chromium webkit`
+- `npm run dev`: dev server
+- `npm run build`: typecheck, then build into `dist/`
+- `npm test`: unit tests. One test: `npx vitest run -t "<name>"`
+- `npm run test:e2e`: builds, then plays the game in real browsers at four screen sizes. One test: `npx playwright test -g "<name>"` (tests the last build)
+- `npm run check`: everything above; run it before every commit
+- `node scripts/make-images.ts`: re-render the PNG icons and link preview after changing `public/icon.svg` or the branding
+
+## Architecture
+
+Vanilla TypeScript and Vite.
+
+- `index.html`: page shell and link-preview tags
+- `src/game/`: rules and data, no DOM. `game.ts` is one round (turns, scores, ranking), `flags.ts` the flag data
+- `src/ui/app.ts`: `mountApp` draws one of three screens (setup, play, results) and redraws it after every action
+- `src/styles.css`: all styling
+- `public/`: flag images, icons, manifest, and `_headers` (security headers Cloudflare sends)
+- `tests/unit/` (Vitest), `tests/e2e/` (Playwright)
+
+`src/game/` must never import from `src/ui/` or touch `document`.
+
+## Constraints
+
+- No framework and no runtime npm code or CDN: the browser gets only this
+  repo's code plus the bundled Noto Sans font. The CSP in `public/_headers`
+  blocks everything else.
+- Imports use the `.ts` extension and types use `import type`, so Node can run `scripts/` directly.
+- `.npmrc` blocks install scripts and packages less than a week old; don't loosen it.
+- Keep the exact `packageManager` version in `package.json`: Cloudflare's build uses it to pick npm.
+- The play screen must fit without scrolling at every tested screen size.
+
+## Flag data rules
+
+- Every entry needs an image at `public/img-flags/<code>.png`: lowercase ISO code, 240px high. Widths differ, so never force one aspect ratio.
+- Images come from `https://flagcdn.com/h240/<code>.png` (public domain). Take new or changed flags from there.
+- A transcontinental country may be in two continent lists; "All" shows it once.
+- Two entries must never have the same flag. Territories flying another country's flag (Saint Martin, Svalbard, US Minor Outlying Islands) are left out on purpose.
+
+## Deployment
+
+Cloudflare Workers Builds (connected in the Cloudflare dashboard) runs
+`npm run build` and `npx wrangler deploy` on every push to `master`, the
+production branch. `wrangler.jsonc` sets the custom domain.
+
+## Agreed for later, not built
+
+Round length (10 / 20 / all), custom player names, saving the game across
+reloads, territories off by default, a bigger flag and layout, a winner screen
+with ties. After that: multiple-choice solo mode, easy/hard setting.
+
+## Public repo
+
+Never commit secrets, `.env` contents, Cloudflare account or zone IDs, or
+personal data. Use Conventional Commits. The default branch is `master`.
