@@ -42,7 +42,7 @@ export class Game {
     const settings = parseSettings(savedSettings);
     if (!settings || !Array.isArray(codes) || !Array.isArray(scores)) return null;
 
-    const byCode = new Map(flagsFor("all", true).map((flag) => [flag.code, flag]));
+    const byCode = new Map(flagsFor("all").map((flag) => [flag.code, flag]));
     const flags = codes.map((code) => byCode.get(code)).filter((flag) => flag !== undefined);
     const isCount = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
     if (
@@ -86,6 +86,10 @@ export class Game {
     return this.players[this.answered % this.players.length]!;
   }
 
+  get isSolo(): boolean {
+    return this.players.length === 1;
+  }
+
   get isOver(): boolean {
     return this.answered >= this.flags.length;
   }
@@ -112,5 +116,5 @@ export class Game {
 
 function drawFlags(settings: Settings): Flag[] {
   const count = turnsEach(settings) * settings.playerCount;
-  return shuffle(flagsFor(settings.region, settings.territories)).slice(0, count);
+  return shuffle(flagsFor(settings.region)).slice(0, count);
 }

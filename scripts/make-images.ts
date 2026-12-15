@@ -20,7 +20,7 @@ const preview = `<style>
   main div { height: 120px; display: flex; align-items: center; justify-content: center; }
   main img { max-width: 100%; max-height: 100%; border-radius: 6px; }
 </style>
-<section><h1>Guess the Flag</h1><p>Party game for 2–5 players on one shared screen.</p></section><main>${flags}</main>`;
+<section><h1>Guess the Flag</h1><p>Play solo or with 2–5 players on one screen.</p></section><main>${flags}</main>`;
 
 const browser = await chromium.launch();
 async function render(html: string, width: number, height: number, file: string): Promise<void> {

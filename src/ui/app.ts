@@ -4,7 +4,7 @@ import {
   DEFAULT_NAMES,
   MAX_NAME_LENGTH,
   PLAYER_COUNTS,
-  ROUND_LENGTHS,
+  roundLengths,
   turnsEach,
   type Settings,
 } from "../game/settings.ts";
@@ -14,6 +14,8 @@ import { loadState, saveState } from "./storage.ts";
 /** Renders the whole game into `root`, and saves and redraws it after every action. */
 export function mountApp(root: HTMLElement): void {
   const state = loadState();
+  /** The open setup question, counted from 0. Not saved: a reload starts the setup over. */
+  let step = 0;
 
   function update(action: () => void): void {
     action();
@@ -23,7 +25,7 @@ export function mountApp(root: HTMLElement): void {
 
   function render(): void {
     // Redrawing drops keyboard focus, so put it back on the same button, or
-    // on the screen's main button when that one is gone. A focused name field
+    // on the setup question or the main button when that one is gone. A focused name field
     // means a button was tapped while typing: let the on-screen keyboard close.
     const focused = root.contains(document.activeElement) ? document.activeElement : null;
     const label = focused?.textContent;
@@ -33,7 +35,7 @@ export function mountApp(root: HTMLElement): void {
 
     if (!focused || focused instanceof HTMLInputElement) return;
     const buttons = [...root.querySelectorAll("button")];
-    (buttons.find((b) => b.textContent === label) ?? root.querySelector<HTMLElement>(".main"))?.focus();
+    (buttons.find((b) => b.textContent === label) ?? root.querySelector<HTMLElement>(".main, .question"))?.focus();
   }
 
   function change(changes: Partial<Settings>): void {
@@ -45,55 +47,32 @@ export function mountApp(root: HTMLElement): void {
     state.paused = false;
   }
 
+  function openSetup(): void {
+    step = 0;
+    // A running game waits to be continued; a finished one is done with.
+    if (state.game?.isOver) state.game = null;
+    else state.paused = true;
+  }
+
+  /** Setup asks one question at a time. Picking an answer leads to the next one. */
   function setupScreen(): HTMLElement {
     const { settings } = state;
-    const each = turnsEach(settings);
+    const steps = setupSteps();
 
-    /** A heading with a row of buttons, one of them selected. */
-    function choices<K extends keyof Settings>(
-      title: string,
-      key: K,
-      options: readonly { value: Settings[K]; label: string }[],
-    ): Node[] {
-      const group = el(
-        "div",
-        "choices",
-        ...options.map(({ value, label }) => {
-          const b = button("choice", label, () => update(() => change({ [key]: value })));
-          b.setAttribute("aria-pressed", String(value === settings[key]));
-          return b;
-        }),
-      );
-      group.role = "group";
-      group.ariaLabel = title;
-      return [el("h2", "", title), group];
-    }
+    const back = button("secondary", "Back", () => update(() => step--));
+    const canContinue = step === 0 && state.game && !state.game.isOver;
 
     return el(
       "div",
       "setup",
       el("h1", "", "Guess the Flag"),
-      ...choices("How many players?", "playerCount", PLAYER_COUNTS.map((n) => ({ value: n, label: String(n) }))),
-      el("div", "names", ...DEFAULT_NAMES.slice(0, settings.playerCount).map((_, i) => nameField(i))),
-      ...choices("What continent?", "region", REGIONS),
-      ...choices("Include territories?", "territories", [
-        { value: false, label: "No" },
-        { value: true, label: "Yes" },
-      ]),
-      ...choices(
-        "How many flags?",
-        "length",
-        ROUND_LENGTHS.map((n) => ({ value: n, label: n === "all" ? "All flags" : String(n) })),
-      ),
-      el("p", "hint", `${each * settings.playerCount} flags, ${each} for each player`),
-      el(
-        "div",
-        "actions",
-        button("big main", "Start game", () => update(() => start(state.settings))),
-        ...(state.game && !state.game.isOver
-          ? [button("big secondary", "Continue game", () => update(() => (state.paused = false)))]
-          : []),
-      ),
+      ...(canContinue
+        ? [el("div", "actions", button("big secondary", "Continue game", () => update(() => (state.paused = false))))]
+        : []),
+      // The first answer decides how many steps there are.
+      el("p", "step", step === 0 ? "Step 1" : `Step ${step + 1} of ${steps.length}`),
+      ...steps[step]!(settings),
+      ...(step > 0 ? [back] : []),
       el(
         "footer",
         "",
@@ -103,6 +82,79 @@ export function mountApp(root: HTMLElement): void {
         link("https://github.com/ondrejsevcik/guess-the-flag", "Source"),
       ),
     );
+  }
+
+  function setupSteps(): ((settings: Settings) => Node[])[] {
+    const steps = [playersStep, regionStep, lengthStep];
+    return state.settings.playerCount === 1 ? steps : [...steps, namesStep];
+  }
+
+  function playersStep(): Node[] {
+    return choices(
+      "How many players?",
+      "playerCount",
+      PLAYER_COUNTS.map((n) => ({ value: n, label: n === 1 ? "Just me" : String(n) })),
+    );
+  }
+
+  function regionStep(): Node[] {
+    return choices("What continent?", "region", REGIONS);
+  }
+
+  function lengthStep(settings: Settings): Node[] {
+    return choices(
+      "How many flags?",
+      "length",
+      roundLengths(settings.region).map((length) => {
+        const each = turnsEach({ ...settings, length });
+        return {
+          value: length,
+          label: length === "all" ? "All flags" : `${each * settings.playerCount} flags`,
+          hint: settings.playerCount === 1 ? undefined : `${each} for each player`,
+        };
+      }),
+    );
+  }
+
+  function namesStep(settings: Settings): Node[] {
+    return [
+      question("Who is playing?"),
+      el("div", "names", ...DEFAULT_NAMES.slice(0, settings.playerCount).map((_, i) => nameField(i))),
+      el("div", "actions", button("big main", "Start game", () => update(() => start(state.settings)))),
+    ];
+  }
+
+  /** A step's heading. It takes the focus when the step opens, so screen readers read it out. */
+  function question(title: string): HTMLElement {
+    const heading = el("h2", "question", title);
+    heading.tabIndex = -1;
+    return heading;
+  }
+
+  /** A question with a grid of buttons; tapping one saves the answer and opens the next step, or starts the game after the last. */
+  function choices<K extends keyof Settings>(
+    title: string,
+    key: K,
+    options: readonly { value: Settings[K]; label: string; hint?: string | undefined }[],
+  ): Node[] {
+    const group = el(
+      "div",
+      "choices",
+      ...options.map(({ value, label, hint }) => {
+        const b = button("big", label, () =>
+          update(() => {
+            change({ [key]: value });
+            step++;
+            if (step === setupSteps().length) start(state.settings);
+          }),
+        );
+        if (hint) b.append(" ", el("small", "", hint));
+        return b;
+      }),
+    );
+    group.role = "group";
+    group.ariaLabel = title;
+    return [question(title), group];
   }
 
   function nameField(index: number): HTMLInputElement {
@@ -148,10 +200,22 @@ export function mountApp(root: HTMLElement): void {
     const answer = el("p", "answer", game.revealed ? flag.name : "");
     answer.setAttribute("aria-live", "polite");
 
+    const { name } = game.currentPlayer;
+    const prompt = game.revealed
+      ? `Did ${game.isSolo ? "you" : name} guess it right?`
+      : game.isSolo
+        ? "Whose flag is this?"
+        : `${name}, whose flag is this?`;
+
     return el(
       "div",
       "play",
-      el("div", "progress", bar),
+      el(
+        "div",
+        "progress",
+        el("div", "progress-track", bar),
+        el("span", "", `Flag ${game.answered + 1} of ${game.flags.length}`),
+      ),
       el(
         "div",
         "top",
@@ -164,11 +228,11 @@ export function mountApp(root: HTMLElement): void {
             return e;
           }),
         ),
-        button("secondary", "Menu", () => update(() => (state.paused = true))),
+        button("secondary", "Menu", () => update(openSetup)),
       ),
-      el("h1", "", "Guess the flag"),
       el("div", "flag", image),
       answer,
+      el("h1", "", prompt),
       el(
         "div",
         "actions",
@@ -180,9 +244,20 @@ export function mountApp(root: HTMLElement): void {
   }
 
   function resultsScreen(game: Game): HTMLElement {
+    const again = el(
+      "div",
+      "actions",
+      button("big main", "Play again", () => update(() => start(game.settings))),
+      button("big secondary", "Change settings", () => update(openSetup)),
+    );
     const winners = game.ranking.filter((p) => p.rank === 1).map((p) => p.name);
     const trophy = el("div", "trophy", "🏆");
     trophy.ariaHidden = "true";
+
+    if (game.isSolo) {
+      const score = `You got ${game.players[0]!.score} of ${game.flags.length}`;
+      return el("div", "results", trophy, el("h1", "", score), again);
+    }
 
     return el(
       "div",
@@ -205,12 +280,7 @@ export function mountApp(root: HTMLElement): void {
           ),
         ),
       ),
-      el(
-        "div",
-        "actions",
-        button("big main", "Play again", () => update(() => start(game.settings))),
-        button("big secondary", "Change settings", () => update(() => (state.game = null))),
-      ),
+      again,
     );
   }
 

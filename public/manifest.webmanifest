@@ -1,7 +1,7 @@
 {
   "name": "Guess the Flag",
   "short_name": "Guess the Flag",
-  "description": "Flag quiz for 2–5 players on one shared screen.",
+  "description": "Flag quiz, solo or for 2–5 players on one shared screen.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
