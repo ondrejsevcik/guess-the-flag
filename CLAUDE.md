@@ -29,8 +29,9 @@ https://guess-the-flag.ondrejsevcik.com, built like its sibling `couch-quiz`.
 Vanilla TypeScript and Vite.
 
 - `index.html`: page shell and link-preview tags
-- `src/game/`: rules and data, no DOM. `game.ts` is one round (turns, scores, ranking), `flags.ts` the flag data
-- `src/ui/app.ts`: `mountApp` draws one of three screens (setup, play, results) and redraws it after every action
+- `src/game/`: rules and data, no DOM. `game.ts` is one round (turns, scores, ranking, save/restore), `settings.ts` the setup choices, `flags.ts` the flag data
+- `src/ui/app.ts`: `mountApp` draws one of three screens (setup, play, results) and saves and redraws it after every action
+- `src/ui/storage.ts`: the saved game and settings in `localStorage`. Saved data is validated on load and dropped if it doesn't fit, so changing its shape needs no migration
 - `src/styles.css`: all styling
 - `public/`: flag images, icons, manifest, and `_headers` (security headers Cloudflare sends)
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright)
@@ -45,6 +46,8 @@ Vanilla TypeScript and Vite.
 - Imports use the `.ts` extension and types use `import type`, so Node can run `scripts/` directly.
 - `.npmrc` blocks install scripts and packages less than a week old; don't loosen it.
 - Keep the exact `packageManager` version in `package.json`: Cloudflare's build uses it to pick npm.
+- Every player gets the same number of turns: rounds are cut down to a multiple of the player count.
+- Button text needs a contrast of at least 4.5:1.
 - The play screen must fit without scrolling at every tested screen size.
 
 ## Flag data rules
@@ -52,6 +55,7 @@ Vanilla TypeScript and Vite.
 - Every entry needs an image at `public/img-flags/<code>.png`: lowercase ISO code, 240px high. Widths differ, so never force one aspect ratio.
 - Images come from `https://flagcdn.com/h240/<code>.png` (public domain). Take new or changed flags from there.
 - A transcontinental country may be in two continent lists; "All" shows it once.
+- Territories are marked `territory: true` and off by default. Countries are the UN members and observers plus Kosovo and Taiwan; everything else is a territory.
 - Two entries must never have the same flag. Territories flying another country's flag (Saint Martin, Svalbard, US Minor Outlying Islands) are left out on purpose.
 
 ## Deployment
@@ -62,9 +66,7 @@ production branch. `wrangler.jsonc` sets the custom domain.
 
 ## Agreed for later, not built
 
-Round length (10 / 20 / all), custom player names, saving the game across
-reloads, territories off by default, a bigger flag and layout, a winner screen
-with ties. After that: multiple-choice solo mode, easy/hard setting.
+Multiple-choice solo mode, easy/hard setting.
 
 ## Public repo
 
