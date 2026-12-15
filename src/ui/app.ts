@@ -9,7 +9,7 @@ import {
   type Settings,
 } from "../game/settings.ts";
 import { character, CHARACTER_COUNT, type Mood } from "./characters.ts";
-import { button, el, link } from "./dom.ts";
+import { button, el } from "./dom.ts";
 import { loadState, saveState } from "./storage.ts";
 
 /** Renders the whole game into `root`, and saves and redraws it after every action. */
@@ -101,14 +101,6 @@ export function mountApp(root: HTMLElement): void {
       el("p", "step", step === 0 ? "Step 1" : `Step ${step + 1} of ${steps.length}`),
       ...steps[step]!(settings),
       ...(step > 0 ? [back] : []),
-      el(
-        "footer",
-        "",
-        "Made by ",
-        link("https://ondrejsevcik.com", "Ondrej Sevcik"),
-        " · ",
-        link("https://github.com/ondrejsevcik/guess-the-flag", "Source"),
-      ),
     ]);
   }
 

@@ -15,9 +15,3 @@ export function button(className: string, text: string, onClick: () => void): HT
   b.addEventListener("click", onClick);
   return b;
 }
-
-export function link(href: string, text: string): HTMLAnchorElement {
-  const a = el("a", "", text);
-  a.href = href;
-  return a;
-}
