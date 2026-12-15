@@ -1,4 +1,5 @@
-import { flagsFor, type Flag, type Region } from "./flags.ts";
+import { flagsFor, type Flag } from "./flags.ts";
+import { parseSettings, playerNames, turnsEach, type Settings } from "./settings.ts";
 import { shuffle } from "./shuffle.ts";
 
 export interface Player {
@@ -6,19 +7,71 @@ export interface Player {
   score: number;
 }
 
-const NAMES = ["Joey", "Phoebe", "Ross", "Rachel", "Monica"];
-export const PLAYER_COUNTS = [2, 3, 4, 5];
+export interface RankedPlayer extends Player {
+  /** Tied players share a rank: 1, 1, 3. */
+  rank: number;
+}
 
-/** One round: players take turns until every flag of the region was shown. */
+/** A game as plain JSON. */
+export interface SavedGame {
+  settings: Settings;
+  flags: string[];
+  scores: number[];
+  answered: number;
+  revealed: boolean;
+}
+
+/** One round: players take turns, each getting the same number of flags. */
 export class Game {
+  readonly settings: Settings;
   readonly players: Player[];
   readonly flags: Flag[];
   answered = 0;
   revealed = false;
 
-  constructor(playerCount: number, region: Region) {
-    this.players = NAMES.slice(0, playerCount).map((name) => ({ name, score: 0 }));
-    this.flags = shuffle(flagsFor(region));
+  constructor(settings: Settings, flags = drawFlags(settings)) {
+    this.settings = settings;
+    this.players = playerNames(settings).map((name) => ({ name, score: 0 }));
+    this.flags = flags;
+  }
+
+  /** The game `toJSON` saved, or null if the data is damaged or names flags we no longer have. */
+  static restore(data: unknown): Game | null {
+    if (typeof data !== "object" || data === null) return null;
+    const { settings: savedSettings, flags: codes, scores, answered, revealed } = data as SavedGame;
+    const settings = parseSettings(savedSettings);
+    if (!settings || !Array.isArray(codes) || !Array.isArray(scores)) return null;
+
+    const byCode = new Map(flagsFor("all", true).map((flag) => [flag.code, flag]));
+    const flags = codes.map((code) => byCode.get(code)).filter((flag) => flag !== undefined);
+    const isCount = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
+    if (
+      flags.length === 0 ||
+      flags.length !== codes.length ||
+      flags.length % settings.playerCount !== 0 ||
+      scores.length !== settings.playerCount ||
+      !scores.every((score) => isCount(score, flags.length / settings.playerCount)) ||
+      !isCount(answered, flags.length) ||
+      typeof revealed !== "boolean"
+    ) {
+      return null;
+    }
+
+    const game = new Game(settings, flags);
+    game.players.forEach((player, i) => (player.score = scores[i]!));
+    game.answered = answered;
+    game.revealed = revealed;
+    return game;
+  }
+
+  toJSON(): SavedGame {
+    return {
+      settings: this.settings,
+      flags: this.flags.map((flag) => flag.code),
+      scores: this.players.map((player) => player.score),
+      answered: this.answered,
+      revealed: this.revealed,
+    };
   }
 
   get currentFlag(): Flag | undefined {
@@ -37,9 +90,11 @@ export class Game {
     return this.answered >= this.flags.length;
   }
 
-  /** Highest score first; equal scores keep the playing order. */
-  get ranking(): Player[] {
-    return [...this.players].sort((a, b) => b.score - a.score);
+  /** Highest score first; equal scores share a rank and keep the playing order. */
+  get ranking(): RankedPlayer[] {
+    return this.players
+      .map((player) => ({ ...player, rank: 1 + this.players.filter((p) => p.score > player.score).length }))
+      .sort((a, b) => a.rank - b.rank);
   }
 
   reveal(): void {
@@ -53,4 +108,9 @@ export class Game {
     this.revealed = false;
     this.answered++;
   }
+}
+
+function drawFlags(settings: Settings): Flag[] {
+  const count = turnsEach(settings) * settings.playerCount;
+  return shuffle(flagsFor(settings.region, settings.territories)).slice(0, count);
 }

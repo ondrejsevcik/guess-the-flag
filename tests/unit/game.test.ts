@@ -1,15 +1,21 @@
 import { expect, test } from "vitest";
-import { FLAGS } from "../../src/game/flags.ts";
+import { FLAGS, REGIONS } from "../../src/game/flags.ts";
 import { Game } from "../../src/game/game.ts";
+import { DEFAULT_SETTINGS, PLAYER_COUNTS, ROUND_LENGTHS, type Settings } from "../../src/game/settings.ts";
 import { shuffle } from "../../src/game/shuffle.ts";
+
+const newGame = (changes: Partial<Settings> = {}) => new Game({ ...DEFAULT_SETTINGS, ...changes });
 
 function answer(game: Game, correct: boolean): void {
   game.reveal();
   game.judge(correct);
 }
 
+/** What a reload does to a game. */
+const reload = (game: Game) => Game.restore(JSON.parse(JSON.stringify(game)));
+
 test("players take turns and only correct answers score", () => {
-  const game = new Game(3, "europe");
+  const game = newGame({ playerCount: 3 });
   expect(game.currentPlayer).toBe(game.players[0]);
   answer(game, true);
   expect(game.currentPlayer).toBe(game.players[1]);
@@ -20,24 +26,81 @@ test("players take turns and only correct answers score", () => {
 });
 
 test("a flag can't be judged before it is revealed", () => {
-  const game = new Game(2, "europe");
+  const game = newGame();
   game.judge(true);
   expect(game.answered).toBe(0);
   expect(game.players[0]!.score).toBe(0);
 });
 
 test("a correct answer on the last flag counts", () => {
-  const game = new Game(2, "south-america");
+  const game = newGame({ region: "south-america" });
   while (!game.isOver) answer(game, true);
   expect(game.players.reduce((sum, p) => sum + p.score, 0)).toBe(game.flags.length);
 });
 
-test("ranking puts the highest score first and leaves the players in order", () => {
-  const game = new Game(2, "europe");
-  answer(game, false);
+test("everyone gets the same number of turns, whatever the settings", () => {
+  for (const { value: region } of REGIONS) {
+    for (const playerCount of PLAYER_COUNTS) {
+      for (const length of ROUND_LENGTHS) {
+        const count = newGame({ region, playerCount, length }).flags.length;
+        expect(count % playerCount, `${region}, ${playerCount} players, ${length}`).toBe(0);
+        expect(count).toBeGreaterThan(0);
+        if (length !== "all") expect(count).toBeLessThanOrEqual(length);
+      }
+    }
+  }
+  expect(newGame({ playerCount: 4, length: 10 }).flags.length).toBe(8);
+  expect(newGame({ playerCount: 5, length: 20 }).flags.length).toBe(20);
+  // South America has 13 countries, so one is left out.
+  expect(newGame({ region: "south-america", length: "all" }).flags.length).toBe(12);
+});
+
+test("blank names fall back to the default ones", () => {
+  const game = newGame({ playerCount: 3, names: [" Ondřej ", "  ", "", "Unused", ""] });
+  expect(game.players.map((p) => p.name)).toEqual(["Ondřej", "Phoebe", "Ross"]);
+});
+
+test("ranking puts the highest score first, shares ranks on ties and leaves the players in order", () => {
+  const game = newGame({ playerCount: 4 });
+  for (const correct of [false, true, false, true]) answer(game, correct);
+  expect(game.ranking.map((p) => [p.rank, p.name, p.score])).toEqual([
+    [1, "Phoebe", 1],
+    [1, "Rachel", 1],
+    [3, "Joey", 0],
+    [3, "Ross", 0],
+  ]);
+  expect(game.players.map((p) => p.score)).toEqual([0, 1, 0, 1]);
+});
+
+test("a saved game comes back exactly as it was", () => {
+  const game = newGame({ playerCount: 3, names: ["Ann", "", "", "", ""], territories: true });
   answer(game, true);
-  expect(game.ranking.map((p) => p.score)).toEqual([1, 0]);
-  expect(game.players.map((p) => p.score)).toEqual([0, 1]);
+  game.reveal();
+  expect(reload(game)).toEqual(game);
+  while (!game.isOver) answer(game, true);
+  expect(reload(game)).toEqual(game);
+});
+
+test("a damaged saved game is dropped", () => {
+  const good = newGame().toJSON();
+  expect(Game.restore(good)).not.toBeNull();
+  const bad: unknown[] = [
+    null,
+    undefined,
+    "text",
+    {},
+    { ...good, settings: { ...good.settings, playerCount: 9 } },
+    { ...good, settings: { ...good.settings, names: null } },
+    { ...good, flags: [] },
+    { ...good, flags: good.flags.slice(1) },
+    { ...good, flags: ["nope", ...good.flags.slice(1)] },
+    { ...good, scores: [0] },
+    { ...good, scores: [0, "1"] },
+    { ...good, answered: -1 },
+    { ...good, answered: good.flags.length + 1 },
+    { ...good, revealed: 1 },
+  ];
+  for (const data of bad) expect(Game.restore(data), JSON.stringify(data)).toBeNull();
 });
 
 test("shuffling keeps every item and leaves the source alone", () => {

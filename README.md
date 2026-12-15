@@ -5,10 +5,12 @@ A free party game for 2–5 players sharing one screen. Play it at
 
 ## How to play
 
-1. Pick the number of players and a continent, then tap **Start game**.
+1. Pick the number of players, a continent and how many flags to play, type your names if you like, then tap **Start game**.
 2. The highlighted player says which country the flag belongs to.
 3. Tap **Show me** to see the answer, then 👍 if they got it (+1 point) or 👎 if not. The turn passes on.
-4. When the flags run out, the highest score wins.
+4. Everyone gets the same number of flags. When they run out, the highest score wins; equal scores share the win.
+
+The game is saved in your browser, so a reload continues where you left off.
 
 No accounts, no ads, nothing to install.
 
