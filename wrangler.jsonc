@@ -1,0 +1,26 @@
+// Cloudflare Workers: serves the Vite build in dist/ as static assets.
+// There is no Worker script; Cloudflare runs `npm run build`, then
+// `npx wrangler deploy`, on every push to master (see README, "Deploying").
+{
+  "name": "guess-the-flag",
+  "compatibility_date": "2026-12-01",
+  // Wrangler runs this before every deploy and preview, so dist/ exists even
+  // if the build command in the Cloudflare dashboard is empty.
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist"
+  },
+  // Custom domain: Cloudflare creates the DNS record and certificate on
+  // deploy. The ondrejsevcik.com zone must be in the same Cloudflare account.
+  "routes": [{ "pattern": "guess-the-flag.ondrejsevcik.com", "custom_domain": true }],
+  // Production has no *.workers.dev address, only the custom domain.
+  "workers_dev": false,
+  // Branch builds still get public *.workers.dev preview addresses for
+  // testing. Nothing links to them; set this to false to remove them.
+  "preview_urls": true,
+  // Required by `wrangler preview`, which Cloudflare runs for branch builds.
+  // Empty: previews need no settings of their own.
+  "previews": {}
+}
