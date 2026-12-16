@@ -34,7 +34,8 @@ Vanilla TypeScript and Vite.
 - `src/game/`: rules and data, no DOM. `game.ts` is one round (turns, scores, ranking, save/restore), `settings.ts` the setup choices, `flags.ts` the flag data
 - `src/ui/app.ts`: `mountApp` draws one of three screens (setup, which asks one question at a time, play, results) and saves and redraws it after every action
 - `src/ui/characters.ts`: the five characters (volcano, iceberg, island, cactus, moon), as inline SVG. Each player gets one, and the screen takes its colours (`data-look` in `styles.css`) on their turn
-- `src/ui/storage.ts`: the saved game and settings in `localStorage`. Saved data is validated on load and dropped if it doesn't fit, so changing its shape needs no migration
+- `src/ui/sounds.ts`: the sound effects, synthesised with Web Audio (no audio files). They only play in response to a tap
+- `src/ui/storage.ts`: the saved game, settings and sound on/off in `localStorage`. Saved data is validated on load and dropped if it doesn't fit, so changing its shape needs no migration
 - `src/styles.css`: all styling
 - `public/`: flag images, icons, manifest, and `_headers` (security headers Cloudflare sends)
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright)
