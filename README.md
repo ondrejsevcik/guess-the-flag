@@ -11,6 +11,8 @@ A free flag quiz, solo or for 2–5 players sharing one screen. Play it at
 3. Tap **Show me** to see the answer, then 👍 if they got it (+1 point) or 👎 if not. The turn passes on.
 4. Everyone gets the same number of flags. When they run out, the highest score wins; equal scores share the win.
 
+Tap 🔊 to turn the sounds off.
+
 The game is saved in your browser, so a reload continues where you left off.
 
 No accounts, no ads, nothing to install.

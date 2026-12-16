@@ -118,6 +118,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outli
 .progress { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.75rem; font-size: 1rem; }
 .progress-track { flex: 1; height: 0.625rem; border-radius: 1rem; overflow: hidden; background: rgb(255 246 227 / 0.25); }
 .progress-bar { height: 100%; border-radius: 1rem; background: var(--cream); }
+/* The margin keeps the row as low as its text: long names need the height. */
+.progress button { padding: 0.25rem 0.75rem; margin-block: -0.25rem; }
 .top { display: flex; align-items: start; gap: 0.5rem; }
 .top button { padding-block: 0.25rem; }
 .players { flex: 1; display: flex; flex-wrap: wrap; gap: 0.25rem; }

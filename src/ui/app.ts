@@ -10,6 +10,7 @@ import {
 } from "../game/settings.ts";
 import { character, CHARACTER_COUNT, type Mood } from "./characters.ts";
 import { button, el } from "./dom.ts";
+import { playSound, type Sound } from "./sounds.ts";
 import { loadState, saveState } from "./storage.ts";
 
 /** Renders the whole game into `root`, and saves and redraws it after every action. */
@@ -25,6 +26,10 @@ export function mountApp(root: HTMLElement): void {
     saveState(state);
     render();
     scrollTo(0, 0); // every screen opens at its top
+  }
+
+  function play(sound: Sound): void {
+    if (state.sound) playSound(sound);
   }
 
   function render(): void {
@@ -197,6 +202,23 @@ export function mountApp(root: HTMLElement): void {
     return input;
   }
 
+  /** Changes in place, without a redraw, so that it keeps the keyboard focus. */
+  function soundButton(): HTMLButtonElement {
+    const b = button("secondary", "", () => {
+      state.sound = !state.sound;
+      saveState(state);
+      show();
+      play("reveal");
+    });
+    b.ariaLabel = "Sound";
+    const show = () => {
+      b.textContent = state.sound ? "🔊" : "🔇";
+      b.ariaPressed = String(state.sound);
+    };
+    show();
+    return b;
+  }
+
   function playScreen(game: Game): HTMLElement {
     const flag = game.currentFlag!;
 
@@ -210,7 +232,11 @@ export function mountApp(root: HTMLElement): void {
     if (game.nextFlag) new Image().src = flagImage(game.nextFlag);
 
     const judge = (emoji: string, label: string, correct: boolean) => {
-      const b = button("big", emoji, () => update(() => game.judge(correct)));
+      const b = button("big", emoji, () => {
+        update(() => game.judge(correct));
+        play(correct ? "correct" : "wrong");
+        if (game.isOver && isWin(game)) play("win");
+      });
       b.setAttribute("aria-label", label);
       return b;
     };
@@ -236,6 +262,7 @@ export function mountApp(root: HTMLElement): void {
         "progress",
         el("div", "progress-track", bar),
         el("span", "", `Flag ${game.answered + 1} of ${game.flags.length}`),
+        soundButton(),
       ),
       el(
         "div",
@@ -260,7 +287,10 @@ export function mountApp(root: HTMLElement): void {
         "actions",
         ...(game.revealed
           ? [correct, judge("👎", "Wrong", false)]
-          : [button("big main", "Show me", () => update(() => game.reveal()))]),
+          : [button("big main", "Show me", () => {
+              update(() => game.reveal());
+              play("reveal");
+            })]),
       ),
     ]);
   }
@@ -276,7 +306,7 @@ export function mountApp(root: HTMLElement): void {
 
     if (game.isSolo) {
       const { score } = game.players[0]!;
-      const good = score >= game.flags.length / 2;
+      const good = isWin(game);
       const title = el("h1", "title", `You got ${score} of ${game.flags.length}`);
       return screen("results", 0, good ? "win" : "shrug", good ? "1" : undefined, [title], [again]);
     }
@@ -314,6 +344,11 @@ export function mountApp(root: HTMLElement): void {
   }
 
   render();
+}
+
+/** Somebody always wins a game between players; a solo player needs half the flags. */
+function isWin(game: Game): boolean {
+  return !game.isSolo || game.players[0]!.score >= game.flags.length / 2;
 }
 
 /** "A and B", "A, B and C" */

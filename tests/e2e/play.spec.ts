@@ -205,3 +205,46 @@ test("the game can be played with the keyboard", async ({ page }) => {
   for (let i = 0; i < 3; i++) await page.keyboard.press("Enter"); // start, show me, correct
   await expect(page.getByText("Joey 1")).toBeVisible();
 });
+
+test("answers make sounds until the sound is turned off, also after a reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    const counter = window as unknown as { notes: number };
+    counter.notes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      counter.notes++;
+      start.call(this, when);
+    };
+  });
+  /** How many notes were started since the last call. */
+  const notes = () =>
+    page.evaluate(() => {
+      const counter = window as unknown as { notes: number };
+      const { notes } = counter;
+      counter.notes = 0;
+      return notes;
+    });
+  const sound = page.getByRole("button", { name: "Sound", exact: true });
+
+  await page.goto("/");
+  await setUp(page);
+  await press(page, "Start game");
+  expect(await notes()).toBe(0);
+  for (const name of ["Show me", "Correct", "Show me", "Wrong"]) {
+    await press(page, name);
+    expect(await notes(), name).toBeGreaterThan(0);
+  }
+
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await answer(page, true);
+  expect(await notes()).toBe(0);
+
+  await page.reload();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await answer(page, true);
+  expect(await notes()).toBe(0);
+  await sound.click();
+  await answer(page, true);
+  expect(await notes()).toBeGreaterThan(0);
+});

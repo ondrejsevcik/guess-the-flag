@@ -9,6 +9,8 @@ export interface AppState {
   game: Game | null;
   /** The setup screen is open while a game waits to be continued. */
   paused: boolean;
+  /** Sound effects are on. */
+  sound: boolean;
 }
 
 /** The saved state; anything missing or unreadable falls back to a fresh start. */
@@ -23,6 +25,7 @@ export function loadState(): AppState {
     settings: parseSettings(saved?.settings) ?? DEFAULT_SETTINGS,
     game: Game.restore(saved?.game),
     paused: saved?.paused === true,
+    sound: saved?.sound !== false,
   };
 }
 
